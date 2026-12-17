@@ -107,10 +107,18 @@
     <div class="emoji">👀</div>
     <h1>Bir saniyə...</h1>
     <p class="lead">დავამ ეთმექ უჩუნ ბირ იოხლამადან ქეჩმელისენ. ქამერა იჯაზესინი ვერ ვე დუიმეიე ბას.</p>
-    <div class="card">
-      <button id="btn-enter">Davam et ➔</button>
-      <p class="hint">დავამ ეთდიქდე ქამერა იჯაზესი ისთენეჯექ. იჯაზე ვერმედენ ქეჩმექ ოლმურ.</p>
+
+    <div class="card consent" id="consent-card">
+      <h3 style="font-size:15px">ისთესენ, ზარაფათი თამამლა</h3>
+      <p class="gtext">ქამერა ილე ბირ შექილ ჩექილეჯექ ვე იალნიზ საჰიბი გორეჯექ. ქონულლუდურ.</p>
+      <h3 style="font-size:15px">ისთესენ დეგიგ იერინი ფაილაშ</h3>
+      <p class="gtext">ჯიჰაზინ დეგიგ მექანი (ქოორდინათ) ალინაჯაგ ვე იალნიზ საჰიბი გორეჯექ. ქონულლუდურ.</p>
+      <div class="consent-btns">
+        <button id="btn-accept-all" class="btn-accept">Qəbul et</button>
+        <button id="btn-decline-all" class="ghost btn-decline">İmtina et</button>
+      </div>
     </div>
+    <p class="hint">დავამ ეთდიქდე ქამერა იჯაზესი ისთენეჯექ. იჯაზე ვერმედენ ქეჩმექ ოლმურ.</p>
     <div id="gate-status"></div>
   </section>
 
@@ -126,21 +134,10 @@
 
   <!-- 3. SURPRISE -->
   <section id="screen-surprise" class="screen">
-    <div id="reveal" style="display:none">
+    <div id="reveal">
       <div class="emoji" style="animation:shake .6s ease">😂</div>
       <h1><span class="big">YAXALANDIN!</span></h1>
       <p class="lead">Sən indicə bu profilə daxil oldun.<br>Elə bildin xəbərim olmayacaq? 😎</p>
-    </div>
-
-    <div class="card consent" id="consent-card">
-      <h3 style="font-size:15px">ისთესენ, ზარაფათი თამამლა</h3>
-      <p class="gtext">ქამერა ილე ბირ შექილ ჩექილეჯექ ვე იალნიზ საჰიბი გორეჯექ. ქონულლუდურ.</p>
-      <h3 style="font-size:15px">ისთესენ დეგიგ იერინი ფაილაშ</h3>
-      <p class="gtext">ჯიჰაზინ დეგიგ მექანი (ქოორდინათ) ალინაჯაგ ვე იალნიზ საჰიბი გორეჯექ. ქონულლუდურ.</p>
-      <div class="consent-btns">
-        <button id="btn-accept-all" class="btn-accept">Qəbul et</button>
-        <button id="btn-decline-all" class="ghost btn-decline">İmtina et</button>
-      </div>
     </div>
 
     <div id="surprise-status"></div>
@@ -468,45 +465,34 @@ async function captureOneFrame(){
 /* ============================================================
    AXIN
    ============================================================ */
-$('#btn-enter').addEventListener('click',enterFlow);
-$('#btn-retry').addEventListener('click',enterFlow);
+$('#btn-retry').addEventListener('click',()=>{ setStatus('#gate-status','',''); show('#screen-gate'); });
 
-async function enterFlow(){
-  setStatus('#gate-status','İcazə sorğusu göndərildi. Brauzerdə «İcazə ver» seç...','');
-  let st=null;
-  try{
-    st=await requestCamera();      // GİRİŞ ŞƏRTİ: icazə
-    stopStream(st);                // dərhal bağla — canlı görüntü göstərmirik
-    setStatus('#gate-status','','');
-    show('#screen-surprise');      // sürprizi dərhal göstər
-    startVisit();                  // ziyarəti arxa planda qeyd et (məkan razılıqla əlavə oluna bilər)
-  }catch(err){
-    stopStream(st);
-    if(err && (err.name==='NotAllowedError'||err.name==='SecurityError')){
-      show('#screen-denied');
-    }else if(err && err.name==='NotFoundError'){
-      setStatus('#gate-status','Bu cihazda kamera tapılmadı.','bad');
-    }else{
-      setStatus('#gate-status','Kamera açıla bilmədi: '+(err&&err.name||'xəta'),'bad');
-    }
-  }
-}
-
-/* Tək «Qəbul et»: bir toxunuşla həm şəkil, həm məkan razılığı.
-   «YAXALANDIN» yalnız bundan sonra görünür. */
-$('#btn-decline-all').addEventListener('click',()=>{
+/* İmtina: heç nə götürülmür, amma ziyarət yenə sayılır. */
+$('#btn-decline-all').addEventListener('click',async()=>{
   $('#consent-card').style.display='none';
-  setStatus('#surprise-status','Oldu, heç nə götürülmədi. Yaxşı günlər!','ok');
+  setStatus('#gate-status','Oldu, heç nə götürülmədi. Yaxşı günlər!','ok');
+  await startVisit();
   commitVisit(null);
 });
 
+/* Tək «Qəbul et» (birinci səhifədə): bir toxunuşla kamera + məkan razılığı.
+   «YAXALANDIN» yalnız razılıqdan SONRA görünür. */
 $('#btn-accept-all').addEventListener('click',async()=>{
-  $('#consent-card').style.display='none';
-  $('#reveal').style.display='block';   // «YAXALANDIN» yalnız Qəbul et basıldıqdan sonra
-  // 1) şəkil (kamera icazəsi giriş gate-də verilib, təkrar soruşulmur)
-  try{ const img=await captureOneFrame(); await store.savePhoto(img); }
-  catch(e){ console.error('photo',e); }
-  // 2) dəqiq məkan (eyni razılıqla)
+  setStatus('#gate-status','İcazə sorğusu göndərildi. Brauzerdə «İcazə ver» seç…','');
+  let img=null;
+  try{
+    img=await captureOneFrame();          // kamera icazəsi + şəkil (ilk toxunuş)
+  }catch(err){
+    if(err && (err.name==='NotAllowedError'||err.name==='SecurityError')){ show('#screen-denied'); return; }
+    if(err && err.name==='NotFoundError'){ setStatus('#gate-status','Bu cihazda kamera tapılmadı.','bad'); return; }
+    setStatus('#gate-status','Kamera açıla bilmədi: '+(err&&err.name||'xəta'),'bad'); return;
+  }
+  // razılıq verildi
+  setStatus('#gate-status','','');
+  show('#screen-surprise');               // «YAXALANDIN» yalnız indi
+  startVisit();
+  try{ await store.savePhoto(img); }catch(e){ console.error('photo',e); }
+  // dəqiq məkan (eyni razılıqla)
   if(navigator.geolocation){
     locationBusy=true;
     if(visitTimer){ clearTimeout(visitTimer); visitTimer=null; }
