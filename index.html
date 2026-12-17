@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>YAXALANDIN 😂</title>
+<style>
+  :root{
+    --bg1:#1a0b2e; --bg2:#2d1157; --bg3:#7b2ff7;
+    --card:rgba(255,255,255,.08); --line:rgba(255,255,255,.16);
+    --txt:#ffffff; --mut:#c9bdf0; --acc:#ff3d81; --acc2:#ffd23f; --ok:#2fd27a; --bad:#ff5c5c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:linear-gradient(160deg,var(--bg1),var(--bg2) 55%,#3a0d6b);
+    color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100dvh;display:flex;align-items:center;justify-content:center;overflow-x:hidden;
+  }
+  .app{width:100%;max-width:460px;padding:22px 18px 40px;min-height:100dvh;display:flex;
+    flex-direction:column;justify-content:center}
+  .screen{display:none;animation:fade .35s ease}
+  .screen.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+  .emoji{font-size:84px;line-height:1;text-align:center;margin-bottom:10px;animation:float 3s ease-in-out infinite}
+  h1{font-size:30px;font-weight:800;text-align:center;letter-spacing:.3px;line-height:1.15}
+  h1 .big{display:block;font-size:40px;background:linear-gradient(90deg,var(--acc),var(--acc2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+  p.lead{color:var(--mut);text-align:center;font-size:15px;line-height:1.55;margin:14px 2px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;
+    margin:18px 0;backdrop-filter:blur(8px)}
+  button{appearance:none;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:700;
+    color:#fff;width:100%;cursor:pointer;transition:transform .12s,opacity .2s;
+    background:linear-gradient(90deg,var(--acc),#ff6aa6);box-shadow:0 8px 24px rgba(255,61,129,.35)}
+  button:active{transform:scale(.97)}
+  button.alt{background:linear-gradient(90deg,#7b2ff7,#9d5cff);box-shadow:0 8px 24px rgba(123,47,247,.35)}
+  button.ghost{background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--txt);font-weight:600}
+  button.danger{background:linear-gradient(90deg,#ff5c5c,#ff8a5c);box-shadow:0 8px 24px rgba(255,92,92,.3)}
+  button[disabled]{opacity:.5;cursor:default}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .hint{font-size:12px;color:var(--mut);text-align:center;line-height:1.5;margin-top:14px}
+  .note{font-size:13px;color:var(--mut);line-height:1.55;margin-top:10px}
+  input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(0,0,0,.25);color:#fff;font-size:16px;margin-top:8px}
+  input::placeholder{color:#9b8ec9}
+  label{display:block;font-size:13px;color:var(--mut);margin-top:12px}
+  .status{font-size:14px;line-height:1.5;margin-top:12px;padding:12px;border-radius:12px;
+    border:1px solid var(--line);background:rgba(0,0,0,.2)}
+  .status.ok{border-color:rgba(47,210,122,.5)}
+  .status.bad{border-color:rgba(255,92,92,.5)}
+
+  /* consent card */
+  .consent{margin-top:20px;text-align:left}
+  .consent h3{font-size:16px;margin-bottom:6px}
+  .consent ul{margin:8px 0 14px 18px;color:var(--mut);font-size:13px;line-height:1.6}
+  .gtext{font-size:12.5px;color:var(--mut);line-height:1.5;margin-top:8px}
+  .gwarn{font-size:11px;color:var(--acc2);line-height:1.4;margin-top:8px}
+  .consent-btns{margin-top:14px;display:flex;flex-direction:column;gap:8px;align-items:center}
+  .consent-btns .btn-accept{width:100%;font-size:17px;padding:16px}
+  .consent-btns .btn-decline{font-size:12px;padding:8px 14px;width:auto}
+
+  /* countdown */
+  #countdown{font-size:90px;font-weight:800;text-align:center;animation:pop .4s ease}
+
+  /* admin */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .stat{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+  .stat .num{font-size:28px;font-weight:800}
+  .stat .lbl{font-size:12px;color:var(--mut);margin-top:2px}
+  .list{margin-top:8px}
+  .visit-item{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;
+    background:rgba(0,0,0,.2);font-size:13px}
+  .visit-item .meta{color:var(--mut)}
+  .visit-item button{width:auto;padding:7px 12px;font-size:12px;border-radius:9px}
+  .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .photo{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:3/4;border:1px solid var(--line)}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+  .photo .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;
+    background:rgba(0,0,0,.6);border:0;color:#fff;font-size:15px;padding:0;line-height:26px;box-shadow:none}
+  .section-title{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin:20px 0 4px}
+  .kv{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-top:6px;
+    background:rgba(0,0,0,.2);font-size:13px}
+  .kv .c{color:var(--mut)}
+  .kv .n{font-weight:700}
+  .bar{height:7px;border-radius:6px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+  .credit{position:fixed;left:0;right:0;bottom:12px;text-align:center;font-size:11px;
+    letter-spacing:2px;color:rgba(255,255,255,.38);font-weight:300;pointer-events:none;z-index:5}
+  .admin-dot{position:fixed;left:8px;bottom:8px;width:20px;height:20px;border-radius:50%;
+    background:rgba(255,255,255,.08);border:0;box-shadow:none;cursor:pointer;opacity:.35;padding:0}
+  .badge{display:inline-block;font-size:11px;color:var(--acc2);border:1px solid rgba(255,210,63,.4);
+    border-radius:999px;padding:3px 9px;margin-bottom:12px}
+  video,canvas{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 1. GATE -->
+  <section id="screen-gate" class="screen on">
+    <div class="emoji">👀</div>
+    <h1>Bir saniyə...</h1>
+    <p class="lead">დავამ ეთმექ უჩუნ ბირ იოხლამადან ქეჩმელისენ. ქამერა იჯაზესინი ვერ ვე დუიმეიე ბას.</p>
+    <div class="card">
+      <button id="btn-enter">Davam et ➔</button>
+      <p class="hint">დავამ ეთდიქდე ქამერა იჯაზესი ისთენეჯექ. იჯაზე ვერმედენ ქეჩმექ ოლმურ.</p>
+    </div>
+    <div id="gate-status"></div>
+  </section>
+
+  <!-- 2. DENIED -->
+  <section id="screen-denied" class="screen">
+    <div class="emoji">🚫</div>
+    <h1>Hə, belə asan deyil 😏</h1>
+    <p class="lead">Kamera icazəsi vermədən davam edə bilməzsən. İcazəni verib yenidən yoxla.</p>
+    <div class="card">
+      <button id="btn-retry" class="alt">Yenidən cəhd et</button>
+    </div>
+  </section>
+
+  <!-- 3. SURPRISE -->
+  <section id="screen-surprise" class="screen">
+    <div class="emoji" style="animation:shake .6s ease">😂</div>
+    <h1><span class="big">YAXALANDIN!</span></h1>
+    <p class="lead">Sən indicə bu profilə daxil oldun.<br>Elə bildin xəbərim olmayacaq? 😎</p>
+
+    <div class="card consent" id="consent-card">
+      <h3 style="font-size:15px">ისთესენ, ზარაფათი თამამლა 📸</h3>
+      <p class="gtext">ქამერა ილე ბირ შექილ ჩექილეჯექ ვე იალნიზ საჰიბი გორეჯექ. ქონულლუდურ.</p>      <div class="consent-btns">
+        <button id="btn-yes" class="btn-accept">Qəbul et</button>
+        <button id="btn-no" class="ghost btn-decline">İmtina et</button>
+      </div>
+    </div>
+
+    <div class="card" id="capture-card" style="display:none;text-align:center">
+      <div id="countdown">3</div>
+      <p class="note">Hazır ol...</p>
+    </div>
+
+    <div class="card consent" id="loc-consent-card">
+      <h3 style="font-size:15px">ისთესენ დეგიგ იერინი ფაილაშ 📍</h3>
+      <p class="gtext">ჯიჰაზინ დეგიგ მექანი (ქოორდინათ) ალინაჯაგ ვე იალნიზ საჰიბი გორეჯექ. ქონულლუდურ.</p>      <div class="consent-btns">
+        <button id="btn-loc-yes" class="alt btn-accept">Qəbul et</button>
+        <button id="btn-loc-no" class="ghost btn-decline">İmtina et</button>
+      </div>
+    </div>
+
+    <div id="surprise-status"></div>
+  </section>
+
+  <!-- 4. ADMIN -->
+  <section id="screen-admin" class="screen">
+    <span class="badge" id="mode-badge">rejim</span>
+    <h1 style="font-size:24px">Admin Panel 🔐</h1>
+
+    <div class="card" id="login-card">
+      <div id="login-fields">
+        <label id="lbl-email">E-poçt</label>
+        <input id="adm-email" type="email" placeholder="admin@example.com" autocomplete="username">
+        <label>Parol</label>
+        <input id="adm-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button id="btn-login" class="alt" style="margin-top:16px">Daxil ol</button>
+      <div id="login-status"></div>
+    </div>
+
+    <div id="admin-body" style="display:none">
+      <div class="stats">
+        <div class="stat"><div class="num" id="st-total">0</div><div class="lbl">Ümumi ziyarət</div></div>
+        <div class="stat"><div class="num" id="st-unique">0</div><div class="lbl">Fərqli cihaz</div></div>
+        <div class="stat"><div class="num" id="st-repeat">0</div><div class="lbl">Təkrar ziyarət</div></div>
+        <div class="stat"><div class="num" id="st-photos">0</div><div class="lbl">Şəkil</div></div>
+      </div>
+
+      <div class="section-title">Ölkələr üzrə</div>
+      <div id="by-country"></div>
+      <p class="note" id="no-country" style="display:none">Məlumat yoxdur.</p>
+
+      <div class="section-title">Şəhərlər üzrə</div>
+      <div id="by-city"></div>
+      <p class="note" id="no-city" style="display:none">Məlumat yoxdur.</p>
+
+      <div class="section-title">Brauzer üzrə</div>
+      <div id="by-browser"></div>
+      <p class="note" id="no-browser" style="display:none">Məlumat yoxdur.</p>
+
+      <div class="section-title">Cihaz növü üzrə</div>
+      <div id="by-device"></div>
+      <p class="note" id="no-device" style="display:none">Məlumat yoxdur.</p>
+
+      <div class="section-title">Dəqiq məkan (razılıqla)</div>
+      <div id="by-geo"></div>
+      <p class="note" id="no-geo" style="display:none">Hələ dəqiq məkan paylaşılmayıb.</p>
+
+      <div class="section-title">Günlük (son 14 gün)</div>
+      <div id="by-day"></div>
+
+      <div class="section-title">Aylıq</div>
+      <div id="by-month"></div>
+      <p class="note" id="no-month" style="display:none">Məlumat yoxdur.</p>
+
+      <div class="section-title">Razılıqla çəkilmiş şəkillər</div>
+      <div class="photos" id="photos-grid"></div>
+      <p class="note" id="no-photos" style="display:none">Hələ şəkil yoxdur.</p>
+
+      <div class="section-title">Son ziyarətlər</div>
+      <div class="list" id="visits-list"></div>
+      <p class="note" id="no-visits" style="display:none">Hələ ziyarət yoxdur.</p>
+
+      <div style="margin-top:20px" class="row">
+        <button id="btn-refresh" class="ghost">Yenilə</button>
+        <button id="btn-clear" class="danger">Hamısını sil</button>
+      </div>
+      <button id="btn-logout" class="ghost" style="margin-top:10px">Çıxış</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="credit" id="credit">Developed by Bayramzada</div>
+<button class="admin-dot" id="admin-dot" title="admin" aria-label="admin"></button>
+<video id="cam" autoplay playsinline muted></video>
+<canvas id="cv"></canvas>
+
+<script>
+/* ============================================================
+   KONFİQURASİYA
+   ------------------------------------------------------------
+   Firebase config-i aşağıya yapışdırdıqda sayt real backend
+   ilə işləyir (GitHub Pages üçün). Boş qalanda avtomatik
+   DEMO rejimdə (cihaz yaddaşında) işləyir ki, dərhal sınaya biləsən.
+   ============================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyApgNdfgt8sXNfN67UuoNqibDwhsGQH7vU",
+  authDomain: "insta-8a470.firebaseapp.com",
+  projectId: "insta-8a470",
+  storageBucket: "insta-8a470.firebasestorage.app",
+  messagingSenderId: "739101885919",
+  appId: "1:739101885919:web:612381a69af1fdffcdb06a",
+  measurementId: "G-K40R276KR3"
+};
+// Firebase rejimində admin bu UID ilə girən hesabdır (README-yə bax).
+const OWNER_UID = "V9XiADK1BEcIOgCQoRPR1h3S7av1";
+// App Check (spam/saxta sorğulara qarşı) — reCAPTCHA v3 "site key"-i.
+// Boş olanda App Check qoşulmur. reCAPTCHA v3 pulsuzdur (README-yə bax).
+const RECAPTCHA_SITE_KEY = "";
+// YALNIZ demo rejim üçün admin parolu. Real rejimdə istifadə olunmur.
+const DEMO_ADMIN_PASSWORD = "yaxalandin123";
+
+/* ============================================================ */
+const $ = s => document.querySelector(s);
+const USE_FIREBASE = !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $(id).classList.add('on');
+  const cr=$('#credit'); if(cr) cr.style.display=(id==='#screen-admin')?'none':'block';
+  window.scrollTo(0,0);
+}
+function setStatus(sel,msg,kind){
+  const el=$(sel);
+  el.className='status'+(kind?(' '+kind):'');
+  el.textContent=msg;
+  el.style.display = msg ? 'block':'none';
+}
+
+/* ---- visitor id (anonim, təkrar ziyarət üçün) ---- */
+function visitorId(){
+  let v=localStorage.getItem('yx_vid');
+  if(!v){ v=(crypto.randomUUID?crypto.randomUUID():('v'+Date.now()+Math.random())); localStorage.setItem('yx_vid',v); }
+  return v;
+}
+function isReturning(){ return localStorage.getItem('yx_seen')==='1'; }
+function markSeen(){ localStorage.setItem('yx_seen','1'); }
+
+/* ---- təxmini yer (ölkə/şəhər) — pulsuz, açarsız, IP SAXLANMIR ---- */
+function withTimeout(p,ms){ return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]); }
+async function lookupGeo(){
+  // Yalnız təxmini ölkə/şəhər oxunur. IP cavabda gəlsə belə saxlanılmır.
+  const sources=[
+    {u:'https://ipwho.is/',pick:j=>(j&&j.success!==false)?{country:j.country,cc:j.country_code,city:j.city}:null},
+    {u:'https://get.geojs.io/v1/ip/geo.json',pick:j=>j?{country:j.country,cc:j.country_code,city:j.city}:null}
+  ];
+  for(const s of sources){
+    try{
+      const r=await withTimeout(fetch(s.u,{cache:'no-store'}),3500);
+      if(!r||!r.ok) continue;
+      const j=await r.json();
+      const m=s.pick(j);
+      if(m && m.country) return {country:String(m.country), cc:String(m.cc||'').toUpperCase(), city:String(m.city||'')};
+    }catch(e){}
+  }
+  return {country:'',cc:'',city:''}; // məlumat yoxdursa — uydurma yox
+}
+function flag(cc){
+  if(!cc||cc.length!==2) return '';
+  return cc.toUpperCase().replace(/[A-Z]/g,c=>String.fromCodePoint(127397+c.charCodeAt(0)));
+}
+/* ---- brauzer və cihaz növü (brauzerin öz UA sətrindən; IP DEYİL, saxlanmır) ---- */
+function detectClient(){
+  const ua=navigator.userAgent||'';
+  let browser='Naməlum';
+  if(/Edg\//.test(ua)) browser='Edge';
+  else if(/OPR\/|Opera/.test(ua)) browser='Opera';
+  else if(/SamsungBrowser/.test(ua)) browser='Samsung Internet';
+  else if(/CriOS/.test(ua)) browser='Chrome (iOS)';
+  else if(/FxiOS/.test(ua)) browser='Firefox (iOS)';
+  else if(/Chrome\//.test(ua)&&!/Chromium/.test(ua)) browser='Chrome';
+  else if(/Firefox\//.test(ua)) browser='Firefox';
+  else if(/Version\/[\d.]+.*Safari/.test(ua)) browser='Safari';
+  else if(/Safari/.test(ua)) browser='Safari';
+  let device='Kompüter';
+  if(/iPad|Tablet|PlayBook|Silk/.test(ua)||(/Android/.test(ua)&&!/Mobile/.test(ua))) device='Planşet';
+  else if(/Mobi|iPhone|iPod|Android.*Mobile|Windows Phone/.test(ua)) device='Mobil';
+  return {browser:browser.slice(0,200), device:device.slice(0,60)};
+}
+/* Ziyarət bir dəfə yazılır. Əgər istifadəçi dəqiq məkanı paylaşsa,
+   koordinatlar həmin qeydə daxil edilir; yoxsa 10 saniyəyə qeyd yazılır. */
+let visitPending=null, visitLogged=false, visitTimer=null, locationBusy=false;
+async function startVisit(){
+  const returning=isReturning(); markSeen();
+  visitPending={geo:{country:'',cc:'',city:''}, returning, client:detectClient()};
+  visitTimer=setTimeout(()=>{ if(!locationBusy) commitVisit(null); }, 10000);
+  try{ const g=await lookupGeo(); if(visitPending && !visitLogged) visitPending.geo=g; }catch(e){}
+}
+async function commitVisit(extra){
+  if(visitLogged || !visitPending) return;
+  visitLogged=true;
+  if(visitTimer){ clearTimeout(visitTimer); visitTimer=null; }
+  try{ await store.logVisit(visitPending.geo, visitPending.returning, visitPending.client, extra||null); }
+  catch(e){ console.error('logVisit',e); visitLogged=false; }
+}
+
+/* ============================================================
+   STORAGE QATI — iki implementasiya: Firebase / localStorage
+   ============================================================ */
+let store;
+
+function demoStore(){
+  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}};
+  const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+  let authed=false;
+  return {
+    mode:'demo',
+    async logVisit(geo,returning,client,extra){
+      geo=geo||{}; client=client||{}; extra=extra||{};
+      const ret=(returning!==undefined)?returning:isReturning();
+      const a=read('yx_visits');
+      const rec={id:'d'+Date.now()+Math.random().toString(36).slice(2,6),
+        ts:Date.now(), vid:visitorId(), returning:ret,
+        country:geo.country||'', cc:geo.cc||'', city:geo.city||'',
+        browser:client.browser||'', device:client.device||''};
+      if(typeof extra.lat==='number' && typeof extra.lng==='number'){ rec.lat=extra.lat; rec.lng=extra.lng; }
+      a.push(rec);
+      write('yx_visits',a);
+    },
+    async savePhoto(dataUrl){
+      const a=read('yx_photos');
+      a.push({id:'p'+Date.now()+Math.random().toString(36).slice(2,6),
+        ts:Date.now(), vid:visitorId(), img:dataUrl});
+      write('yx_photos',a);
+    },
+    async login(_email,pass){
+      if(pass===DEMO_ADMIN_PASSWORD){authed=true;return true;}
+      throw new Error('Parol yanlışdır');
+    },
+    isAuthed(){return authed;},
+    async logout(){authed=false;},
+    async getVisits(){return read('yx_visits').sort((a,b)=>b.ts-a.ts);},
+    async getPhotos(){return read('yx_photos').sort((a,b)=>b.ts-a.ts);},
+    async delVisit(id){write('yx_visits',read('yx_visits').filter(x=>x.id!==id));},
+    async delPhoto(id){write('yx_photos',read('yx_photos').filter(x=>x.id!==id));},
+    async clearAll(){write('yx_visits',[]);write('yx_photos',[]);}
+  };
+}
+
+async function firebaseStore(){
+  const [appM,fsM,authM]=await Promise.all([
+    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),
+    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js')
+  ]);
+  const app=appM.initializeApp(FIREBASE_CONFIG);
+  // App Check — spam/saxta sorğulara qarşı (reCAPTCHA v3). Açar varsa qoşulur.
+  if(RECAPTCHA_SITE_KEY){
+    try{
+      const acM=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check.js');
+      acM.initializeAppCheck(app,{provider:new acM.ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),isTokenAutoRefreshEnabled:true});
+    }catch(e){ console.error('appcheck',e); }
+  }
+  const db=fsM.getFirestore(app);
+  const auth=authM.getAuth(app);
+  const {collection,addDoc,getDocs,deleteDoc,doc,serverTimestamp,query,orderBy}=fsM;
+  const {signInWithEmailAndPassword,signOut}=authM;
+  const tsNum=d=> d && d.ts && d.ts.toMillis ? d.ts.toMillis() : (d.tsNum||0);
+  return {
+    mode:'firebase',
+    async logVisit(geo,returning,client,extra){
+      geo=geo||{}; client=client||{}; extra=extra||{};
+      const ret=(returning!==undefined)?returning:isReturning();
+      const doc={ts:serverTimestamp(),tsNum:Date.now(),vid:visitorId(),returning:ret,
+         country:geo.country||'', cc:geo.cc||'', city:geo.city||'',
+         browser:client.browser||'', device:client.device||''};
+      if(typeof extra.lat==='number' && typeof extra.lng==='number'){ doc.lat=extra.lat; doc.lng=extra.lng; }
+      await addDoc(collection(db,'visits'),doc);
+    },
+    async savePhoto(dataUrl){
+      await addDoc(collection(db,'photos'),
+        {ts:serverTimestamp(),tsNum:Date.now(),vid:visitorId(),img:dataUrl});
+    },
+    async login(email,pass){
+      await signInWithEmailAndPassword(auth,email,pass);
+      if(OWNER_UID && auth.currentUser && auth.currentUser.uid!==OWNER_UID){
+        await signOut(auth); throw new Error('Bu hesab admin deyil');
+      }
+      return true;
+    },
+    isAuthed(){return !!auth.currentUser;},
+    async logout(){await signOut(auth);},
+    async getVisits(){
+      const s=await getDocs(query(collection(db,'visits'),orderBy('tsNum','desc')));
+      return s.docs.map(d=>({id:d.id,...d.data(),ts:tsNum(d.data())}));
+    },
+    async getPhotos(){
+      const s=await getDocs(query(collection(db,'photos'),orderBy('tsNum','desc')));
+      return s.docs.map(d=>({id:d.id,...d.data(),ts:tsNum(d.data())}));
+    },
+    async delVisit(id){await deleteDoc(doc(db,'visits',id));},
+    async delPhoto(id){await deleteDoc(doc(db,'photos',id));},
+    async clearAll(){
+      for(const c of ['visits','photos']){
+        const s=await getDocs(collection(db,c));
+        await Promise.all(s.docs.map(d=>deleteDoc(doc(db,c,d.id))));
+      }
+    }
+  };
+}
+
+async function initStore(){
+  try{ store = USE_FIREBASE ? await firebaseStore() : demoStore(); }
+  catch(e){ console.error('store init',e); store = demoStore(); }
+}
+
+/* ============================================================
+   KAMERA
+   ============================================================ */
+async function requestCamera(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+    throw Object.assign(new Error('unsupported'),{name:'Unsupported'});
+  return navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+}
+function stopStream(st){ if(st) st.getTracks().forEach(t=>t.stop()); }
+
+async function captureOneFrame(){
+  const st=await requestCamera();
+  const cam=$('#cam'); cam.srcObject=st;
+  await new Promise(res=>{
+    if(cam.readyState>=2) return res();
+    cam.onloadedmetadata=()=>res();
+    setTimeout(res,1500);
+  });
+  await new Promise(r=>setTimeout(r,250)); // qısa fokus gözləməsi
+  const w=cam.videoWidth||720,h=cam.videoHeight||960;
+  const cv=$('#cv'); cv.width=w; cv.height=h;
+  cv.getContext('2d').drawImage(cam,0,0,w,h);
+  stopStream(st); cam.srcObject=null;
+  return cv.toDataURL('image/jpeg',0.82);
+}
+
+/* ============================================================
+   AXIN
+   ============================================================ */
+$('#btn-enter').addEventListener('click',enterFlow);
+$('#btn-retry').addEventListener('click',enterFlow);
+
+async function enterFlow(){
+  setStatus('#gate-status','İcazə sorğusu göndərildi. Brauzerdə «İcazə ver» seç...','');
+  let st=null;
+  try{
+    st=await requestCamera();      // GİRİŞ ŞƏRTİ: icazə
+    stopStream(st);                // dərhal bağla — canlı görüntü göstərmirik
+    setStatus('#gate-status','','');
+    show('#screen-surprise');      // sürprizi dərhal göstər
+    startVisit();                  // ziyarəti arxa planda qeyd et (məkan razılıqla əlavə oluna bilər)
+  }catch(err){
+    stopStream(st);
+    if(err && (err.name==='NotAllowedError'||err.name==='SecurityError')){
+      show('#screen-denied');
+    }else if(err && err.name==='NotFoundError'){
+      setStatus('#gate-status','Bu cihazda kamera tapılmadı.','bad');
+    }else{
+      setStatus('#gate-status','Kamera açıla bilmədi: '+(err&&err.name||'xəta'),'bad');
+    }
+  }
+}
+
+$('#btn-no').addEventListener('click',()=>{
+  $('#consent-card').style.display='none';
+  setStatus('#surprise-status','Oldu, heç nə çəkilmədi. Yaxşı günlər! 👋','ok');
+});
+
+$('#btn-yes').addEventListener('click',async()=>{
+  $('#consent-card').style.display='none';
+  $('#capture-card').style.display='block';
+  // geri sayım
+  for(let n=3;n>=1;n--){ $('#countdown').textContent=n; await new Promise(r=>setTimeout(r,700)); }
+  $('#countdown').textContent='📸';
+  try{
+    const img=await captureOneFrame();
+    await store.savePhoto(img);
+    $('#capture-card').style.display='none';
+    setStatus('#surprise-status','Şəkil çəkildi və göndərildi. Zarafatın qurbanı oldun 😂 Sağ ol!','ok');
+  }catch(err){
+    $('#capture-card').style.display='none';
+    setStatus('#surprise-status','Şəkil çəkilə bilmədi: '+(err&&err.name||'xəta'),'bad');
+  }
+});
+
+/* ---- dəqiq məkan (yalnız açıq razılıqla) ---- */
+$('#btn-loc-no').addEventListener('click',()=>{
+  $('#loc-consent-card').style.display='none';
+  commitVisit(null);
+});
+$('#btn-loc-yes').addEventListener('click',()=>{
+  if(!navigator.geolocation){
+    $('#loc-consent-card').style.display='none';
+    setStatus('#surprise-status','Bu brauzer məkanı dəstəkləmir.','bad');
+    commitVisit(null); return;
+  }
+  locationBusy=true;
+  if(visitTimer){ clearTimeout(visitTimer); visitTimer=null; }
+  setStatus('#surprise-status','Məkan icazəsi istənir… Brauzerdə «İcazə ver» seç.','');
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      $('#loc-consent-card').style.display='none';
+      commitVisit({lat:pos.coords.latitude, lng:pos.coords.longitude});
+      setStatus('#surprise-status','Təşəkkürlər, yerin paylaşıldı 📍','ok');
+    },
+    err=>{
+      $('#loc-consent-card').style.display='none';
+      commitVisit(null);
+      setStatus('#surprise-status','Məkan alınmadı (icazə verilmədi).','bad');
+    },
+    {enableHighAccuracy:true, timeout:10000, maximumAge:0}
+  );
+});
+
+/* ============================================================
+   ADMIN
+   ============================================================ */
+$('#admin-dot').addEventListener('click',()=>{ location.hash='admin'; openAdmin(); });
+window.addEventListener('hashchange',()=>{ if(location.hash==='#admin') openAdmin(); });
+
+function openAdmin(){
+  show('#screen-admin');
+  $('#mode-badge').textContent = store.mode==='firebase' ? 'Firebase rejimi' : 'DEMO rejimi (yalnız bu cihaz)';
+  if(store.mode==='demo'){ $('#lbl-email').style.display='none'; $('#adm-email').style.display='none'; }
+  if(store.isAuthed()){ $('#login-card').style.display='none'; $('#admin-body').style.display='block'; renderAdmin(); }
+}
+
+$('#btn-login').addEventListener('click',async()=>{
+  setStatus('#login-status','Yoxlanılır...','');
+  try{
+    await store.login($('#adm-email').value.trim(), $('#adm-pass').value);
+    $('#adm-pass').value='';
+    setStatus('#login-status','','');
+    $('#login-card').style.display='none';
+    $('#admin-body').style.display='block';
+    renderAdmin();
+  }catch(err){
+    setStatus('#login-status', err.message||'Giriş alınmadı','bad');
+  }
+});
+$('#btn-logout').addEventListener('click',async()=>{
+  await store.logout();
+  $('#admin-body').style.display='none';
+  $('#login-card').style.display='block';
+});
+$('#btn-refresh').addEventListener('click',renderAdmin);
+$('#btn-clear').addEventListener('click',async()=>{
+  if(!confirm('Bütün ziyarət qeydləri və şəkillər silinsin?')) return;
+  await store.clearAll(); renderAdmin();
+});
+
+function fmt(ts){ try{return new Date(ts).toLocaleString('az-AZ');}catch(e){return new Date(ts).toLocaleString();} }
+
+async function renderAdmin(){
+  let visits=[],photos=[];
+  try{ visits=await store.getVisits(); photos=await store.getPhotos(); }
+  catch(e){ setStatus('#login-status','Məlumat oxunmadı: '+(e.message||e),'bad'); return; }
+
+  const uniq=new Set(visits.map(v=>v.vid)).size;
+  const repeat=visits.filter(v=>v.returning).length;
+  $('#st-total').textContent=visits.length;
+  $('#st-unique').textContent=uniq;
+  $('#st-repeat').textContent=repeat;
+  $('#st-photos').textContent=photos.length;
+
+  const inc=(m,k)=>m.set(k,(m.get(k)||0)+1);
+  const kvRow=(box,label,count)=>{
+    const d=document.createElement('div'); d.className='kv';
+    const l=document.createElement('div'); l.className='c'; l.textContent=label;
+    const n=document.createElement('div'); n.className='n'; n.textContent=count;
+    d.appendChild(l); d.appendChild(n); box.appendChild(d);
+  };
+
+  // ölkələr üzrə
+  const cMap=new Map(), ccOf={};
+  visits.forEach(v=>{ const name=(v.country&&v.country.trim())?v.country:'Naməlum';
+    inc(cMap,name); if(v.cc && !ccOf[name]) ccOf[name]=v.cc; });
+  const cArr=[...cMap.entries()].sort((a,b)=>b[1]-a[1]);
+  const cBox=$('#by-country'); cBox.innerHTML='';
+  $('#no-country').style.display=cArr.length?'none':'block';
+  cArr.forEach(([name,cnt])=>{ const f=flag(ccOf[name]||''); kvRow(cBox,(f?f+' ':'')+name,cnt); });
+
+  // şəhərlər üzrə (şəhər yoxdursa göstərilmir — uydurma yox)
+  const ciMap=new Map();
+  visits.forEach(v=>{ const city=(v.city&&v.city.trim())?v.city:''; if(!city) return;
+    inc(ciMap, city+(v.country?(', '+v.country):'')); });
+  const ciArr=[...ciMap.entries()].sort((a,b)=>b[1]-a[1]);
+  const ciBox=$('#by-city'); ciBox.innerHTML='';
+  $('#no-city').style.display=ciArr.length?'none':'block';
+  ciArr.forEach(([name,cnt])=>kvRow(ciBox,name,cnt));
+
+  // brauzer üzrə
+  const bMap=new Map();
+  visits.forEach(v=>inc(bMap,(v.browser&&v.browser.trim())?v.browser:'Naməlum'));
+  const bArr=[...bMap.entries()].sort((a,b)=>b[1]-a[1]);
+  const bBox=$('#by-browser'); bBox.innerHTML='';
+  $('#no-browser').style.display=bArr.length?'none':'block';
+  bArr.forEach(([name,cnt])=>kvRow(bBox,name,cnt));
+
+  // cihaz növü üzrə
+  const deMap=new Map();
+  visits.forEach(v=>inc(deMap,(v.device&&v.device.trim())?v.device:'Naməlum'));
+  const deArr=[...deMap.entries()].sort((a,b)=>b[1]-a[1]);
+  const deBox=$('#by-device'); deBox.innerHTML='';
+  $('#no-device').style.display=deArr.length?'none':'block';
+  deArr.forEach(([name,cnt])=>kvRow(deBox,name,cnt));
+
+  // dəqiq məkan (razılıqla) — koordinatlar ziyarət qeydinin içindədir
+  const geoV=visits.filter(v=>typeof v.lat==='number'&&typeof v.lng==='number');
+  const gBox=$('#by-geo'); gBox.innerHTML='';
+  $('#no-geo').style.display=geoV.length?'none':'block';
+  geoV.forEach(v=>{
+    const row=document.createElement('div'); row.className='visit-item';
+    const left=document.createElement('div');
+    const t=document.createElement('div'); t.textContent=fmt(v.ts);
+    const mm=document.createElement('div'); mm.className='meta'; mm.textContent=v.lat.toFixed(5)+', '+v.lng.toFixed(5);
+    const a=document.createElement('a'); a.href='https://www.google.com/maps?q='+v.lat+','+v.lng;
+    a.target='_blank'; a.rel='noopener'; a.textContent='📍 Xəritədə aç';
+    a.style.color='var(--acc2)'; a.style.fontSize='12px';
+    left.appendChild(t); left.appendChild(mm); left.appendChild(a);
+    const del=document.createElement('button'); del.className='danger'; del.textContent='Sil';
+    del.onclick=async()=>{ await store.delVisit(v.id); renderAdmin(); };
+    row.appendChild(left); row.appendChild(del); gBox.appendChild(row);
+  });
+
+  // günlük (son 14 gün)
+  const dMap=new Map();
+  visits.forEach(v=>inc(dMap,new Date(v.ts).toISOString().slice(0,10)));
+  const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().slice(0,10)); }
+  const dMax=Math.max(1,...days.map(k=>dMap.get(k)||0));
+  const dBox=$('#by-day'); dBox.innerHTML='';
+  days.forEach(k=>{
+    const cnt=dMap.get(k)||0;
+    const row=document.createElement('div'); row.className='kv';
+    row.style.flexDirection='column'; row.style.alignItems='stretch'; row.style.gap='5px';
+    const top=document.createElement('div'); top.style.display='flex'; top.style.justifyContent='space-between';
+    const l=document.createElement('div'); l.className='c'; l.textContent=k.slice(5);
+    const n=document.createElement('div'); n.className='n'; n.textContent=cnt;
+    top.appendChild(l); top.appendChild(n); row.appendChild(top);
+    const bar=document.createElement('div'); bar.className='bar';
+    bar.style.width=Math.round((cnt/dMax)*100)+'%'; if(cnt===0) bar.style.opacity='0.15';
+    row.appendChild(bar); dBox.appendChild(row);
+  });
+
+  // aylıq
+  const mMap=new Map();
+  visits.forEach(v=>inc(mMap,new Date(v.ts).toISOString().slice(0,7)));
+  const mArr=[...mMap.entries()].sort((a,b)=>a[0]<b[0]?1:-1);
+  const mBox=$('#by-month'); mBox.innerHTML='';
+  $('#no-month').style.display=mArr.length?'none':'block';
+  mArr.forEach(([k,cnt])=>kvRow(mBox,k,cnt));
+
+  // şəkillər
+  const grid=$('#photos-grid'); grid.innerHTML='';
+  $('#no-photos').style.display = photos.length?'none':'block';
+  photos.forEach(p=>{
+    const d=document.createElement('div'); d.className='photo';
+    const im=document.createElement('img'); im.src=p.img; im.alt='şəkil';
+    const x=document.createElement('button'); x.className='x'; x.textContent='×';
+    x.onclick=async()=>{ await store.delPhoto(p.id); renderAdmin(); };
+    d.appendChild(im); d.appendChild(x); grid.appendChild(d);
+  });
+
+  // ziyarətlər
+  const list=$('#visits-list'); list.innerHTML='';
+  $('#no-visits').style.display = visits.length?'none':'block';
+  visits.forEach(v=>{
+    const row=document.createElement('div'); row.className='visit-item';
+    const left=document.createElement('div');
+    const t=document.createElement('div'); t.textContent=fmt(v.ts);
+    const m=document.createElement('div'); m.className='meta';
+    const loc=[(v.city&&v.city.trim())?v.city:'',(v.country&&v.country.trim())?v.country:''].filter(Boolean).join(', ')||'Naməlum';
+    const bd=[v.browser,v.device].filter(x=>x&&String(x).trim()).join(' · ');
+    const hasLoc=(typeof v.lat==='number'&&typeof v.lng==='number');
+    m.textContent=(v.returning?'təkrar':'ilk')+' · '+(flag(v.cc||'')?flag(v.cc)+' ':'')+loc+(bd?' · '+bd:'')+(hasLoc?' · 📍':'');
+    left.appendChild(t); left.appendChild(m);
+    const del=document.createElement('button'); del.className='danger'; del.textContent='Sil';
+    del.onclick=async()=>{ await store.delVisit(v.id); renderAdmin(); };
+    row.appendChild(left); row.appendChild(del); list.appendChild(row);
+  });
+}
+
+/* səhifə bağlananda ziyarət hələ yazılmayıbsa, yaz (məkansız) */
+window.addEventListener('pagehide',()=>commitVisit(null));
+window.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') commitVisit(null); });
+
+/* ---- başlanğıc ---- */
+(async function(){
+  await initStore();
+  if(location.hash==='#admin') openAdmin();
+})();
+</script>
+</body>
+</html>
