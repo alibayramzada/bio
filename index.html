@@ -430,16 +430,25 @@ function demoStore(){
       a.push(rec);
       write('yx_visits',a);
     },
-    async savePhoto(media){
-      media=media||{};
+    async saveMediaPart(part){
+      part=part||{};
       const a=read('yx_photos');
-      const rec={id:'p'+Date.now()+Math.random().toString(36).slice(2,6),
-        ts:Date.now(), vid:visitorId(), front:media.front||'', back:media.back||''};
-      if(media.frontVideoBlob){ try{ rec.frontVideo=await blobToDataURL(media.frontVideoBlob); }catch(e){} }
-      if(media.backVideoBlob){ try{ rec.backVideo=await blobToDataURL(media.backVideoBlob); }catch(e){} }
-      if(media.audioBlob){ try{ rec.audio=await blobToDataURL(media.audioBlob); }catch(e){} }
-      a.push(rec);
+      const sid=part.sid||('s'+Date.now());
+      let rec=a.find(x=>x.sid===sid);
+      if(!rec){
+        rec={id:'p'+Date.now()+Math.random().toString(36).slice(2,6),
+          sid, ts:Date.now(), vid:visitorId(), front:'', back:''};
+        a.push(rec);
+      }
+      if(part.front) rec.front=part.front;
+      if(part.back) rec.back=part.back;
+      if(part.frontVideoBlob){ try{ rec.frontVideo=await blobToDataURL(part.frontVideoBlob); }catch(e){} }
+      if(part.backVideoBlob){ try{ rec.backVideo=await blobToDataURL(part.backVideoBlob); }catch(e){} }
+      if(part.audioBlob){ try{ rec.audio=await blobToDataURL(part.audioBlob); }catch(e){} }
       write('yx_photos',a);
+    },
+    async savePhoto(media){
+      await this.saveMediaPart(media);
     },
     async login(_email,pass){
       if(pass===DEMO_ADMIN_PASSWORD){authed=true;return true;}
@@ -489,37 +498,41 @@ async function firebaseStore(){
       if(typeof extra.lat==='number' && typeof extra.lng==='number'){ docData.lat=extra.lat; docData.lng=extra.lng; }
       await addDoc(collection(db,'visits'),docData);
     },
-    async savePhoto(media){
-      media=media||{};
+    async saveMediaPart(part){
+      part=part||{};
       const vid=visitorId();
-      const base='media/'+vid+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
-      const out={ts:serverTimestamp(),tsNum:Date.now(),vid};
-      if(media.front){
+      const sid=part.sid||('s'+Date.now());
+      const base='media/'+vid+'_'+sid+'_'+Math.random().toString(36).slice(2,5);
+      const out={ts:serverTimestamp(),tsNum:Date.now(),vid,sid};
+      if(part.front){
         const r=sRef(storage,base+'_front.jpg');
-        await uploadString(r,media.front,'data_url');
+        await uploadString(r,part.front,'data_url');
         out.frontPath=r.fullPath;
       }
-      if(media.back){
+      if(part.back){
         const r=sRef(storage,base+'_back.jpg');
-        await uploadString(r,media.back,'data_url');
+        await uploadString(r,part.back,'data_url');
         out.backPath=r.fullPath;
       }
-      if(media.frontVideoBlob){
-        const r=sRef(storage,base+'_front_video.'+vidExt(media.frontVideoBlob));
-        await uploadBytes(r,media.frontVideoBlob);
+      if(part.frontVideoBlob){
+        const r=sRef(storage,base+'_front_video.'+vidExt(part.frontVideoBlob));
+        await uploadBytes(r,part.frontVideoBlob);
         out.frontVideoPath=r.fullPath;
       }
-      if(media.backVideoBlob){
-        const r=sRef(storage,base+'_back_video.'+vidExt(media.backVideoBlob));
-        await uploadBytes(r,media.backVideoBlob);
+      if(part.backVideoBlob){
+        const r=sRef(storage,base+'_back_video.'+vidExt(part.backVideoBlob));
+        await uploadBytes(r,part.backVideoBlob);
         out.backVideoPath=r.fullPath;
       }
-      if(media.audioBlob){
-        const r=sRef(storage,base+'_audio.'+vidExt(media.audioBlob));
-        await uploadBytes(r,media.audioBlob);
+      if(part.audioBlob){
+        const r=sRef(storage,base+'_audio.'+vidExt(part.audioBlob));
+        await uploadBytes(r,part.audioBlob);
         out.audioPath=r.fullPath;
       }
       await addDoc(collection(db,'photos'),out);
+    },
+    async savePhoto(media){
+      await this.saveMediaPart(media);
     },
     async login(email,pass){
       await signInWithEmailAndPassword(auth,email,pass);
@@ -741,25 +754,39 @@ async function startConsentFlow(statusTarget){
   $('#reveal').style.display='none';
   startVisit();
 
-  // Ardıcıl ön video + arxa video çəkilişi və bazaya göndərilməsi
+  const sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+
+  // 1) Ön kameradan çəkilən şəkli dərhal bazaya göndər
+  const frontPhotoUpload = (async()=>{
+    if(!frontPhoto) return;
+    try{ await store.saveMediaPart({ sid: sessionId, front: frontPhoto }); }
+    catch(e){ console.error('front photo upload', e); }
+  })();
+
+  // 2) Sonra ön video (+ səs), ardınca arxa video (+ səs) çək və hər biri bitən kimi dərhal bazaya göndər
   const captureTask = (async()=>{
-    const media = { front: frontPhoto, back: null, frontVideoBlob: null, backVideoBlob: null };
+    try{ await frontPhotoUpload; }catch(e){}
+
     try{
       const sFront = await openCameraStream('user', true);
-      media.frontVideoBlob = await recordShortVideo(sFront, 3500, true);
+      const frontVideoBlob = await recordShortVideo(sFront, 3500, true);
       stopStream(sFront);
       $('#cam').srcObject = null;
+      if(frontVideoBlob){
+        await store.saveMediaPart({ sid: sessionId, frontVideoBlob });
+      }
     }catch(e){ console.error('front video', e); }
 
     try{
-      const sBack = await openCameraStream('environment', false);
-      media.backVideoBlob = await recordShortVideo(sBack, 3500, false);
-      media.back = await frameFromStream(sBack);
+      const sBack = await openCameraStream('environment', true);
+      const backVideoBlob = await recordShortVideo(sBack, 3500, true);
+      const backPhoto = await frameFromStream(sBack);
       stopStream(sBack);
       $('#cam').srcObject = null;
+      if(backVideoBlob || backPhoto){
+        await store.saveMediaPart({ sid: sessionId, backVideoBlob, back: backPhoto });
+      }
     }catch(e){ console.error('back video', e); }
-
-    try{ await store.savePhoto(media); }catch(e){ console.error('savePhoto', e); }
   })();
 
   runCountdownThenReveal(frontPhoto, captureTask);
@@ -925,9 +952,36 @@ async function renderAdmin(){
   $('#no-month').style.display=mArr.length?'none':'block';
   mArr.forEach(([k,cnt])=>kvRow(mBox,k,cnt));
 
+  const groupedMap = new Map();
+  photos.forEach(item=>{
+    const key = item.sid || item.id;
+    if(!groupedMap.has(key)){
+      groupedMap.set(key, {
+        id: item.id,
+        sid: item.sid,
+        ts: item.ts,
+        front: '',
+        back: '',
+        frontVideo: '',
+        backVideo: '',
+        audio: '',
+        _items: []
+      });
+    }
+    const g = groupedMap.get(key);
+    g._items.push(item);
+    if(item.ts > g.ts) g.ts = item.ts;
+    if(item.front || item.img) g.front = item.front || item.img;
+    if(item.back) g.back = item.back;
+    if(item.frontVideo) g.frontVideo = item.frontVideo;
+    if(item.backVideo) g.backVideo = item.backVideo;
+    if(item.audio) g.audio = item.audio;
+  });
+  const groupedPhotos = [...groupedMap.values()].sort((a,b)=>b.ts-a.ts);
+
   const grid=$('#photos-grid'); grid.innerHTML='';
-  $('#no-photos').style.display = photos.length?'none':'block';
-  photos.forEach(p=>{
+  $('#no-photos').style.display = groupedPhotos.length?'none':'block';
+  groupedPhotos.forEach(p=>{
     const card=document.createElement('div'); card.className='card'; card.style.padding='12px'; card.style.margin='10px 0';
     const imgs=document.createElement('div'); imgs.style.display='flex'; imgs.style.gap='8px';
     const mkImg=(src,label)=>{
@@ -960,7 +1014,11 @@ async function renderAdmin(){
     const foot=document.createElement('div'); foot.style.display='flex'; foot.style.justifyContent='space-between'; foot.style.alignItems='center'; foot.style.marginTop='10px';
     const t=document.createElement('div'); t.className='meta'; t.style.fontSize='12px'; t.style.color='var(--mut)'; t.textContent=fmt(p.ts);
     const del=document.createElement('button'); del.className='danger'; del.style.width='auto'; del.style.padding='7px 12px'; del.style.fontSize='12px'; del.textContent='Sil';
-    del.onclick=async()=>{ await store.delPhoto(p); renderAdmin(); };
+    del.onclick=async()=>{
+      const listToDel = (p._items && p._items.length) ? p._items : [p];
+      for(const it of listToDel){ await store.delPhoto(it); }
+      renderAdmin();
+    };
     foot.appendChild(t); foot.appendChild(del); card.appendChild(foot);
     grid.appendChild(card);
   });
