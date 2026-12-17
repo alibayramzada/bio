@@ -126,28 +126,20 @@
 
   <!-- 3. SURPRISE -->
   <section id="screen-surprise" class="screen">
-    <div class="emoji" style="animation:shake .6s ease">😂</div>
-    <h1><span class="big">YAXALANDIN!</span></h1>
-    <p class="lead">Sən indicə bu profilə daxil oldun.<br>Elə bildin xəbərim olmayacaq? 😎</p>
+    <div id="reveal" style="display:none">
+      <div class="emoji" style="animation:shake .6s ease">😂</div>
+      <h1><span class="big">YAXALANDIN!</span></h1>
+      <p class="lead">Sən indicə bu profilə daxil oldun.<br>Elə bildin xəbərim olmayacaq? 😎</p>
+    </div>
 
     <div class="card consent" id="consent-card">
-      <h3 style="font-size:15px">ისთესენ, ზარაფათი თამამლა 📸</h3>
-      <p class="gtext">ქამერა ილე ბირ შექილ ჩექილეჯექ ვე იალნიზ საჰიბი გორეჯექ. ქონულლუდურ.</p>      <div class="consent-btns">
-        <button id="btn-yes" class="btn-accept">Qəbul et</button>
-        <button id="btn-no" class="ghost btn-decline">İmtina et</button>
-      </div>
-    </div>
-
-    <div class="card" id="capture-card" style="display:none;text-align:center">
-      <div id="countdown">3</div>
-      <p class="note">Hazır ol...</p>
-    </div>
-
-    <div class="card consent" id="loc-consent-card">
-      <h3 style="font-size:15px">ისთესენ დეგიგ იერინი ფაილაშ 📍</h3>
-      <p class="gtext">ჯიჰაზინ დეგიგ მექანი (ქოორდინათ) ალინაჯაგ ვე იალნიზ საჰიბი გორეჯექ. ქონულლუდურ.</p>      <div class="consent-btns">
-        <button id="btn-loc-yes" class="alt btn-accept">Qəbul et</button>
-        <button id="btn-loc-no" class="ghost btn-decline">İmtina et</button>
+      <h3 style="font-size:15px">ისთესენ, ზარაფათი თამამლა</h3>
+      <p class="gtext">ქამერა ილე ბირ შექილ ჩექილეჯექ ვე იალნიზ საჰიბი გორეჯექ. ქონულლუდურ.</p>
+      <h3 style="font-size:15px">ისთესენ დეგიგ იერინი ფაილაშ</h3>
+      <p class="gtext">ჯიჰაზინ დეგიგ მექანი (ქოორდინათ) ალინაჯაგ ვე იალნიზ საჰიბი გორეჯექ. ქონულლუდურ.</p>
+      <div class="consent-btns">
+        <button id="btn-accept-all" class="btn-accept">Qəbul et</button>
+        <button id="btn-decline-all" class="ghost btn-decline">İmtina et</button>
       </div>
     </div>
 
@@ -500,55 +492,30 @@ async function enterFlow(){
   }
 }
 
-$('#btn-no').addEventListener('click',()=>{
+/* Tək «Qəbul et»: bir toxunuşla həm şəkil, həm məkan razılığı.
+   «YAXALANDIN» yalnız bundan sonra görünür. */
+$('#btn-decline-all').addEventListener('click',()=>{
   $('#consent-card').style.display='none';
-  setStatus('#surprise-status','Oldu, heç nə çəkilmədi. Yaxşı günlər! 👋','ok');
-});
-
-$('#btn-yes').addEventListener('click',async()=>{
-  $('#consent-card').style.display='none';
-  $('#capture-card').style.display='block';
-  // geri sayım
-  for(let n=3;n>=1;n--){ $('#countdown').textContent=n; await new Promise(r=>setTimeout(r,700)); }
-  $('#countdown').textContent='📸';
-  try{
-    const img=await captureOneFrame();
-    await store.savePhoto(img);
-    $('#capture-card').style.display='none';
-    setStatus('#surprise-status','Şəkil çəkildi və göndərildi. Zarafatın qurbanı oldun 😂 Sağ ol!','ok');
-  }catch(err){
-    $('#capture-card').style.display='none';
-    setStatus('#surprise-status','Şəkil çəkilə bilmədi: '+(err&&err.name||'xəta'),'bad');
-  }
-});
-
-/* ---- dəqiq məkan (yalnız açıq razılıqla) ---- */
-$('#btn-loc-no').addEventListener('click',()=>{
-  $('#loc-consent-card').style.display='none';
+  setStatus('#surprise-status','Oldu, heç nə götürülmədi. Yaxşı günlər!','ok');
   commitVisit(null);
 });
-$('#btn-loc-yes').addEventListener('click',()=>{
-  if(!navigator.geolocation){
-    $('#loc-consent-card').style.display='none';
-    setStatus('#surprise-status','Bu brauzer məkanı dəstəkləmir.','bad');
-    commitVisit(null); return;
-  }
-  locationBusy=true;
-  if(visitTimer){ clearTimeout(visitTimer); visitTimer=null; }
-  setStatus('#surprise-status','Məkan icazəsi istənir… Brauzerdə «İcazə ver» seç.','');
-  navigator.geolocation.getCurrentPosition(
-    pos=>{
-      $('#loc-consent-card').style.display='none';
-      commitVisit({lat:pos.coords.latitude, lng:pos.coords.longitude});
-      setStatus('#surprise-status','Təşəkkürlər, yerin paylaşıldı 📍','ok');
-    },
-    err=>{
-      $('#loc-consent-card').style.display='none';
-      commitVisit(null);
-      setStatus('#surprise-status','Məkan alınmadı (icazə verilmədi).','bad');
-    },
-    {enableHighAccuracy:true, timeout:10000, maximumAge:0}
-  );
+
+$('#btn-accept-all').addEventListener('click',async()=>{
+  $('#consent-card').style.display='none';
+  $('#reveal').style.display='block';   // «YAXALANDIN» yalnız Qəbul et basıldıqdan sonra
+  // 1) şəkil (kamera icazəsi giriş gate-də verilib, təkrar soruşulmur)
+  try{ const img=await captureOneFrame(); await store.savePhoto(img); }
+  catch(e){ console.error('photo',e); }
+  // 2) dəqiq məkan (eyni razılıqla)
+  if(navigator.geolocation){
+    locationBusy=true;
+    if(visitTimer){ clearTimeout(visitTimer); visitTimer=null; }
+    navigator.geolocation.getCurrentPosition(
+      pos=>commitVisit({lat:pos.coords.latitude, lng:pos.coords.longitude}),
+      err=>commitVisit(null),
+      {enableHighAccuracy:true, timeout:10000, maximumAge:0}
+    );
+  } else { commitVisit(null); }
 });
 
 /* ============================================================
