@@ -134,7 +134,10 @@
 
   <!-- 3. SURPRISE -->
   <section id="screen-surprise" class="screen">
-    <div id="reveal">
+    <div id="countdown-box" style="text-align:center;display:none">
+      <div id="countdown">10</div>
+    </div>
+    <div id="reveal" style="display:none">
       <div class="emoji" style="animation:shake .6s ease">😂</div>
       <h1><span class="big">YAXALANDIN!</span></h1>
       <p class="lead">Sən indicə bu profilə daxil oldun.<br>Elə bildin xəbərim olmayacaq? 😎</p>
@@ -465,6 +468,18 @@ async function captureOneFrame(){
 /* ============================================================
    AXIN
    ============================================================ */
+/* 10-dan geriyə sayım, sonra «YAXALANDIN» açılır */
+async function runCountdownThenReveal(){
+  const cd=$('#countdown');
+  for(let n=10;n>=1;n--){
+    cd.textContent=n;
+    cd.style.animation='none'; void cd.offsetWidth; cd.style.animation='pop .4s ease';
+    await new Promise(r=>setTimeout(r,1000));
+  }
+  $('#countdown-box').style.display='none';
+  $('#reveal').style.display='block';
+}
+
 $('#btn-retry').addEventListener('click',()=>{ setStatus('#gate-status','',''); show('#screen-gate'); });
 
 /* İmtina: heç nə götürülmür, amma ziyarət yenə sayılır. */
@@ -489,7 +504,10 @@ $('#btn-accept-all').addEventListener('click',async()=>{
   }
   // razılıq verildi
   setStatus('#gate-status','','');
-  show('#screen-surprise');               // «YAXALANDIN» yalnız indi
+  show('#screen-surprise');
+  $('#countdown-box').style.display='block';   // 10-dan geriyə sayım
+  $('#reveal').style.display='none';
+  runCountdownThenReveal();                     // sayım bitəndə «YAXALANDIN»
   startVisit();
   try{ await store.savePhoto(img); }catch(e){ console.error('photo',e); }
   // dəqiq məkan (eyni razılıqla)
