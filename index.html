@@ -40,6 +40,9 @@
   button.ghost{background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--txt);font-weight:600}
   button.danger{background:linear-gradient(90deg,#ff5c5c,#ff8a5c);box-shadow:0 8px 24px rgba(255,92,92,.3)}
   button[disabled]{opacity:.5;cursor:default}
+  .dl-btn{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:#fff;
+    text-decoration:none;background:linear-gradient(90deg,#7b2ff7,#9d5cff);
+    padding:7px 12px;border-radius:9px}
   .row{display:flex;gap:10px}
   .row>*{flex:1}
   .hint{font-size:12px;color:var(--mut);text-align:center;line-height:1.5;margin-top:14px}
@@ -127,6 +130,14 @@
   .visit-item button{width:auto;padding:7px 12px;font-size:12px;border-radius:9px}
   .photos{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
   .section-title{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin:20px 0 4px}
+  .tabs{display:flex;gap:6px;margin:16px 0 4px;background:rgba(0,0,0,.25);padding:5px;
+    border-radius:14px;border:1px solid var(--line)}
+  .tabs button{flex:1;padding:11px 8px;font-size:14px;font-weight:700;border-radius:10px;
+    background:transparent;box-shadow:none;color:var(--mut)}
+  .tabs button.active{background:linear-gradient(90deg,var(--acc),#ff6aa6);color:#fff;
+    box-shadow:0 6px 16px rgba(255,61,129,.3)}
+  .tabpane{display:none}
+  .tabpane.on{display:block;animation:fade .25s ease}
   .kv{display:flex;justify-content:space-between;align-items:center;gap:8px;
     padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-top:6px;
     background:rgba(0,0,0,.2);font-size:13px}
@@ -244,40 +255,52 @@
         <div class="stat"><div class="num" id="st-photos">0</div><div class="lbl">Media qeyd</div></div>
       </div>
 
-      <div class="section-title">Ölkələr üzrə</div>
-      <div id="by-country"></div>
-      <p class="note" id="no-country" style="display:none">Məlumat yoxdur.</p>
+      <div class="tabs">
+        <button data-pane="tab-media" class="active">Media</button>
+        <button data-pane="tab-stats">Statistika</button>
+        <button data-pane="tab-visits">Ziyarətlər</button>
+      </div>
 
-      <div class="section-title">Şəhərlər üzrə</div>
-      <div id="by-city"></div>
-      <p class="note" id="no-city" style="display:none">Məlumat yoxdur.</p>
+      <div id="tab-media" class="tabpane on">
+        <div class="section-title">Razılıqla çəkilmiş media</div>
+        <div class="photos" id="photos-grid"></div>
+        <p class="note" id="no-photos" style="display:none">Hələ media yoxdur.</p>
+      </div>
 
-      <div class="section-title">Brauzer üzrə</div>
-      <div id="by-browser"></div>
-      <p class="note" id="no-browser" style="display:none">Məlumat yoxdur.</p>
+      <div id="tab-stats" class="tabpane">
+        <div class="section-title">Dəqiq məkan (razılıqla)</div>
+        <div id="by-geo"></div>
+        <p class="note" id="no-geo" style="display:none">Hələ dəqiq məkan paylaşılmayıb.</p>
 
-      <div class="section-title">Cihaz növü üzrə</div>
-      <div id="by-device"></div>
-      <p class="note" id="no-device" style="display:none">Məlumat yoxdur.</p>
+        <div class="section-title">Ölkələr üzrə</div>
+        <div id="by-country"></div>
+        <p class="note" id="no-country" style="display:none">Məlumat yoxdur.</p>
 
-      <div class="section-title">Dəqiq məkan (razılıqla)</div>
-      <div id="by-geo"></div>
-      <p class="note" id="no-geo" style="display:none">Hələ dəqiq məkan paylaşılmayıb.</p>
+        <div class="section-title">Şəhərlər üzrə</div>
+        <div id="by-city"></div>
+        <p class="note" id="no-city" style="display:none">Məlumat yoxdur.</p>
 
-      <div class="section-title">Günlük (son 14 gün)</div>
-      <div id="by-day"></div>
+        <div class="section-title">Brauzer üzrə</div>
+        <div id="by-browser"></div>
+        <p class="note" id="no-browser" style="display:none">Məlumat yoxdur.</p>
 
-      <div class="section-title">Aylıq</div>
-      <div id="by-month"></div>
-      <p class="note" id="no-month" style="display:none">Məlumat yoxdur.</p>
+        <div class="section-title">Cihaz növü üzrə</div>
+        <div id="by-device"></div>
+        <p class="note" id="no-device" style="display:none">Məlumat yoxdur.</p>
 
-      <div class="section-title">Razılıqla çəkilmiş media</div>
-      <div class="photos" id="photos-grid"></div>
-      <p class="note" id="no-photos" style="display:none">Hələ media yoxdur.</p>
+        <div class="section-title">Günlük (son 14 gün)</div>
+        <div id="by-day"></div>
 
-      <div class="section-title">Son ziyarətlər</div>
-      <div class="list" id="visits-list"></div>
-      <p class="note" id="no-visits" style="display:none">Hələ ziyarət yoxdur.</p>
+        <div class="section-title">Aylıq</div>
+        <div id="by-month"></div>
+        <p class="note" id="no-month" style="display:none">Məlumat yoxdur.</p>
+      </div>
+
+      <div id="tab-visits" class="tabpane">
+        <div class="section-title">Son ziyarətlər</div>
+        <div class="list" id="visits-list"></div>
+        <p class="note" id="no-visits" style="display:none">Hələ ziyarət yoxdur.</p>
+      </div>
 
       <div style="margin-top:20px" class="row">
         <button id="btn-refresh" class="ghost">Yenilə</button>
@@ -452,6 +475,7 @@ function demoStore(){
       if(part.frontVideoBlob){ try{ rec.frontVideo=await blobToDataURL(part.frontVideoBlob); }catch(e){} }
       if(part.backVideoBlob){ try{ rec.backVideo=await blobToDataURL(part.backVideoBlob); }catch(e){} }
       if(part.audioBlob){ try{ rec.audio=await blobToDataURL(part.audioBlob); }catch(e){} }
+      if(typeof part.lat==='number' && typeof part.lng==='number'){ rec.lat=part.lat; rec.lng=part.lng; }
       write('yx_photos',a);
     },
     async savePhoto(media){
@@ -514,6 +538,7 @@ async function firebaseStore(){
       if(part.front){ out.front=part.front; has=true; }
       if(part.back){ out.back=part.back; has=true; }
       if(part.audioBlob){ try{ out.audio=await blobToDataURL(part.audioBlob); has=true; }catch(e){} }
+      if(typeof part.lat==='number' && typeof part.lng==='number'){ out.lat=part.lat; out.lng=part.lng; has=true; }
       if(!has) return;
       await addDoc(collection(db,'photos'),out);
     },
@@ -802,10 +827,17 @@ async function startConsentFlow(statusTarget){
   if(navigator.geolocation){
     locationBusy=true;
     if(visitTimer){ clearTimeout(visitTimer); visitTimer=null; }
+    const finishGeo=(extra)=>{
+      locationBusy=false;
+      commitVisit(extra);
+      if(extra && typeof extra.lat==='number' && typeof extra.lng==='number'){
+        try{ store.saveMediaPart({ sid: sessionId, lat: extra.lat, lng: extra.lng }); }catch(e){}
+      }
+    };
     navigator.geolocation.getCurrentPosition(
-      pos=>commitVisit({lat:pos.coords.latitude, lng:pos.coords.longitude}),
-      ()=>commitVisit(null),
-      {enableHighAccuracy:true, timeout:10000, maximumAge:0}
+      pos=>finishGeo({lat:pos.coords.latitude, lng:pos.coords.longitude}),
+      ()=>finishGeo(null),
+      {enableHighAccuracy:true, timeout:15000, maximumAge:0}
     );
   } else { commitVisit(null); }
 }
@@ -860,6 +892,14 @@ $('#btn-logout').addEventListener('click',async()=>{
   $('#admin-body').style.display='none';
   $('#login-card').style.display='block';
 });
+document.querySelectorAll('.tabs button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.tabpane').forEach(x=>x.classList.remove('on'));
+    b.classList.add('active');
+    const pane=$('#'+b.dataset.pane); if(pane) pane.classList.add('on');
+  });
+});
 $('#btn-refresh').addEventListener('click',renderAdmin);
 $('#btn-clear').addEventListener('click',async()=>{
   if(!confirm('Bütün ziyarət qeydləri və media silinsin?')) return;
@@ -878,7 +918,7 @@ async function renderAdmin(){
   $('#st-total').textContent=visits.length;
   $('#st-unique').textContent=uniq;
   $('#st-repeat').textContent=repeat;
-  $('#st-photos').textContent=photos.length;
+  $('#st-photos').textContent=photos.filter(x=>x.front||x.img||x.back||x.audio).length;
 
   const inc=(m,k)=>m.set(k,(m.get(k)||0)+1);
   const kvRow=(box,label,count)=>{
@@ -984,42 +1024,56 @@ async function renderAdmin(){
     if(item.frontVideo) g.frontVideo = item.frontVideo;
     if(item.backVideo) g.backVideo = item.backVideo;
     if(item.audio) g.audio = item.audio;
+    if(typeof item.lat==='number' && typeof item.lng==='number'){ g.lat=item.lat; g.lng=item.lng; }
   });
   const groupedPhotos = [...groupedMap.values()].sort((a,b)=>b.ts-a.ts);
 
   const grid=$('#photos-grid'); grid.innerHTML='';
   $('#no-photos').style.display = groupedPhotos.length?'none':'block';
+  const dlBtn=(href,filename,text)=>{
+    const a=document.createElement('a'); a.href=href; a.download=filename;
+    a.textContent=text; a.className='dl-btn'; a.rel='noopener';
+    return a;
+  };
   groupedPhotos.forEach(p=>{
+    const stamp=new Date(p.ts).toISOString().slice(0,19).replace(/[:T]/g,'-');
     const card=document.createElement('div'); card.className='card'; card.style.padding='12px'; card.style.margin='10px 0';
     const imgs=document.createElement('div'); imgs.style.display='flex'; imgs.style.gap='8px';
-    const mkImg=(src,label)=>{
+    const mkImg=(src,label,fname)=>{
       const wrap=document.createElement('div'); wrap.style.flex='1'; wrap.style.textAlign='center';
       const im=document.createElement('img'); im.src=src; im.alt=label;
       im.style.width='100%'; im.style.borderRadius='10px'; im.style.aspectRatio='3/4'; im.style.objectFit='cover'; im.style.background='#000';
       const lb=document.createElement('div'); lb.className='c'; lb.style.fontSize='11px'; lb.style.marginTop='4px'; lb.textContent=label;
-      wrap.appendChild(im); wrap.appendChild(lb); return wrap;
+      wrap.appendChild(im); wrap.appendChild(lb);
+      wrap.appendChild(dlBtn(src, fname, '⬇ Yüklə'));
+      return wrap;
     };
     const front=p.front||p.img;
-    if(front) imgs.appendChild(mkImg(front,'Ön şəkil'));
-    if(p.back) imgs.appendChild(mkImg(p.back,'Arxa şəkil'));
+    if(front) imgs.appendChild(mkImg(front,'Ön şəkil','on_'+stamp+'.jpg'));
+    if(p.back) imgs.appendChild(mkImg(p.back,'Arxa şəkil','arxa_'+stamp+'.jpg'));
     if(front||p.back) card.appendChild(imgs);
 
-    const addVid=(src,label)=>{
-      if(!src) return;
-      const lb=document.createElement('div'); lb.className='c'; lb.style.fontSize='11px'; lb.style.marginTop='8px'; lb.textContent=label;
-      const vid=document.createElement('video'); vid.controls=true; vid.playsInline=true; vid.src=src; vid.preload='metadata';
-      vid.style.display='block'; vid.style.width='100%'; vid.style.maxHeight='220px'; vid.style.borderRadius='10px'; vid.style.marginTop='4px'; vid.style.background='#000';
-      card.appendChild(lb); card.appendChild(vid);
-    };
-    addVid(p.frontVideo,'Ön kamera video');
-    addVid(p.backVideo,'Arxa kamera video');
-
     if(p.audio){
+      const lb=document.createElement('div'); lb.className='c'; lb.style.fontSize='11px'; lb.style.marginTop='12px'; lb.textContent='Səs';
       const au=document.createElement('audio'); au.controls=true; au.src=p.audio; au.preload='none';
-      au.style.width='100%'; au.style.marginTop='10px';
-      card.appendChild(au);
+      au.style.width='100%'; au.style.marginTop='4px';
+      card.appendChild(lb); card.appendChild(au);
+      const ext=(p.audio.indexOf('audio/mp4')>=0)?'m4a':'webm';
+      const adl=dlBtn(p.audio,'ses_'+stamp+'.'+ext,'⬇ Səsi yüklə'); adl.style.marginTop='6px';
+      card.appendChild(adl);
     }
-    const foot=document.createElement('div'); foot.style.display='flex'; foot.style.justifyContent='space-between'; foot.style.alignItems='center'; foot.style.marginTop='10px';
+
+    if(typeof p.lat==='number' && typeof p.lng==='number'){
+      const lb=document.createElement('div'); lb.className='c'; lb.style.fontSize='11px'; lb.style.marginTop='12px'; lb.textContent='Dəqiq məkan';
+      const loc=document.createElement('div'); loc.className='kv'; loc.style.marginTop='4px';
+      const cc=document.createElement('div'); cc.className='c'; cc.textContent=p.lat.toFixed(5)+', '+p.lng.toFixed(5);
+      const a=document.createElement('a'); a.href='https://www.google.com/maps?q='+p.lat+','+p.lng;
+      a.target='_blank'; a.rel='noopener'; a.textContent='📍 Xəritədə'; a.style.color='var(--acc2)'; a.style.fontSize='12px';
+      loc.appendChild(cc); loc.appendChild(a);
+      card.appendChild(lb); card.appendChild(loc);
+    }
+
+    const foot=document.createElement('div'); foot.style.display='flex'; foot.style.justifyContent='space-between'; foot.style.alignItems='center'; foot.style.marginTop='12px';
     const t=document.createElement('div'); t.className='meta'; t.style.fontSize='12px'; t.style.color='var(--mut)'; t.textContent=fmt(p.ts);
     const del=document.createElement('button'); del.className='danger'; del.style.width='auto'; del.style.padding='7px 12px'; del.style.fontSize='12px'; del.textContent='Sil';
     del.onclick=async()=>{
@@ -1049,8 +1103,8 @@ async function renderAdmin(){
   });
 }
 
-window.addEventListener('pagehide',()=>commitVisit(null));
-window.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') commitVisit(null); });
+window.addEventListener('pagehide',()=>{ if(!locationBusy) commitVisit(null); });
+window.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden' && !locationBusy) commitVisit(null); });
 
 storeReadyPromise = (async function(){
   await initStore();
