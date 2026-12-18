@@ -19,6 +19,8 @@
   }
   .app{width:100%;max-width:460px;padding:22px 18px 40px;min-height:100dvh;display:flex;
     flex-direction:column;justify-content:center}
+  body.admin-mode{align-items:flex-start}
+  .app.admin-view{justify-content:flex-start}
   .screen{display:none;animation:fade .35s ease}
   .screen.on{display:block}
   @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -338,6 +340,9 @@ function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $(id).classList.add('on');
   const cr=$('#credit'); if(cr) cr.style.display=(id==='#screen-admin')?'none':'block';
+  const isAdmin=(id==='#screen-admin');
+  document.body.classList.toggle('admin-mode', isAdmin);
+  const appEl=document.querySelector('.app'); if(appEl) appEl.classList.toggle('admin-view', isAdmin);
   window.scrollTo(0,0);
 }
 function setStatus(sel,msg,kind){
