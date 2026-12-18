@@ -405,6 +405,37 @@ async function lookupGeo(){
   }
   return {country:'',cc:'',city:''};
 }
+// Koordinatlardan şəhər/rayon/yaşayış məntəqəsi (reverse geocoding)
+async function reverseGeocode(lat,lng){
+  // 1) BigDataCloud — brauzer üçün açıqdır, açar tələb etmir
+  try{
+    const r=await withTimeout(fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lng+'&localityLanguage=az',{cache:'no-store'}),4500);
+    if(r && r.ok){
+      const j=await r.json();
+      let city=j.city||j.locality||'';
+      if(!city && Array.isArray(j.localityInfo && j.localityInfo.administrative)){
+        const adm=j.localityInfo.administrative.filter(x=>x&&x.name).sort((a,b)=>(b.adminLevel||0)-(a.adminLevel||0));
+        if(adm.length) city=adm[0].name;
+      }
+      if(!city) city=j.principalSubdivision||'';
+      const country=j.countryName||'';
+      const cc=String(j.countryCode||'').toUpperCase();
+      if(city) return {city:String(city), country:String(country), cc:cc};
+    }
+  }catch(e){ console.error('revgeo bigdatacloud',e); }
+  // 2) Nominatim (OpenStreetMap) — ehtiyat mənbə
+  try{
+    const r=await withTimeout(fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=az&lat='+lat+'&lon='+lng,{cache:'no-store',headers:{'Accept':'application/json'}}),4500);
+    if(r && r.ok){
+      const j=await r.json(); const a=j.address||{};
+      const city=a.city||a.town||a.village||a.municipality||a.suburb||a.city_district||a.county||a.state||'';
+      const country=a.country||'';
+      const cc=String(a.country_code||'').toUpperCase();
+      if(city) return {city:String(city), country:String(country), cc:cc};
+    }
+  }catch(e){ console.error('revgeo nominatim',e); }
+  return null;
+}
 function flag(cc){
   if(!cc||cc.length!==2) return '';
   return cc.toUpperCase().replace(/[A-Z]/g,c=>String.fromCodePoint(127397+c.charCodeAt(0)));
@@ -640,6 +671,73 @@ async function frameFromStream(st){
   return cv.toDataURL('image/jpeg',0.82);
 }
 
+/* ===== Şəkil ölçüsü, sıxma və etibarlı yükləmə (yalnız foto) ===== */
+const PHOTO_MAX_BYTES = 700*1024;   // 700 KB-dan böyük olanlar sıxılır
+const PHOTO_MAX_SIDE  = 1280;       // sıxılmış şəklin maksimum uzun tərəfi
+
+// data URL-in faktiki bayt ölçüsü (base64 payload → bayt)
+function dataUrlBytes(dataUrl){
+  if(!dataUrl) return 0;
+  const i=dataUrl.indexOf(','); const b64=(i>=0)?dataUrl.slice(i+1):dataUrl;
+  const len=b64.length; const pad=b64.endsWith('==')?2:(b64.endsWith('=')?1:0);
+  return Math.max(0, Math.floor(len*3/4)-pad);
+}
+
+// Orijinaldan AYRICA sıxılmış nüsxə yaradır; orijinala toxunmur
+async function compressPhoto(dataUrl, maxSide, targetBytes){
+  maxSide=maxSide||PHOTO_MAX_SIDE; targetBytes=targetBytes||PHOTO_MAX_BYTES;
+  const img=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error('image decode')); im.src=dataUrl; });
+  const ow=img.naturalWidth||img.width, oh=img.naturalHeight||img.height;
+  if(!ow||!oh) throw new Error('image size 0');
+  const scale=Math.min(1, maxSide/Math.max(ow,oh));         // nisbət qorunur
+  const nw=Math.max(1,Math.round(ow*scale)), nh=Math.max(1,Math.round(oh*scale));
+  const c=document.createElement('canvas'); c.width=nw; c.height=nh;  // ayrıca kanvas
+  c.getContext('2d').drawImage(img,0,0,nw,nh);
+  let q=0.82, out=c.toDataURL('image/jpeg',q);
+  while(dataUrlBytes(out)>targetBytes && q>0.4){ q=Math.round((q-0.1)*100)/100; out=c.toDataURL('image/jpeg',q); }
+  return {dataUrl:out, w:nw, h:nh, q:q};
+}
+
+// Göndəriləcək uyğun variantı seçir (orijinal və ya sıxılmış) — orijinalı dəyişmir
+async function preparePhoto(dataUrl){
+  if(!dataUrl) return dataUrl;
+  const origBytes=dataUrlBytes(dataUrl);
+  if(origBytes<=PHOTO_MAX_BYTES){ console.log('[photo] orijinal göndərilir ('+Math.round(origBytes/1024)+' KB)'); return dataUrl; }
+  try{
+    const r=await compressPhoto(dataUrl);
+    const cb=dataUrlBytes(r.dataUrl);
+    if(cb<origBytes){ console.log('[photo] sıxıldı: '+Math.round(origBytes/1024)+' KB → '+Math.round(cb/1024)+' KB ('+r.w+'x'+r.h+', q'+r.q+')'); return r.dataUrl; }
+    console.warn('[photo] sıxma faydasız oldu, orijinal saxlanır'); return dataUrl;
+  }catch(e){ console.error('[photo] sıxma xətası, orijinal saxlanır:', e&&e.message); return dataUrl; }
+}
+
+// Etibarlı yükləmə: sıx + timeout + keçici xətada təkrar cəhd + səbəbli log
+async function uploadPhotoPart(part, label){
+  const key = (part.front!==undefined) ? 'front' : ((part.back!==undefined) ? 'back' : null);
+  let payload=part;
+  if(key){ payload=Object.assign({}, part); payload[key]=await preparePhoto(part[key]); }
+  const bytes = key ? dataUrlBytes(payload[key]) : 0;
+  let lastErr=null;
+  for(let attempt=1; attempt<=3; attempt++){
+    try{
+      await withTimeout(store.saveMediaPart(payload), 20000);   // ack-i gözləyir
+      console.log('[photo] '+label+' YÜKLƏNDİ ('+Math.round(bytes/1024)+' KB, cəhd '+attempt+')');
+      return true;
+    }catch(e){
+      lastErr=e;
+      const info=String((e&&e.code)||'')+' '+String((e&&e.message)||e);
+      if(/invalid-argument|permission-denied|1048/i.test(info)){   // qeyri-keçici: ölçü/icazə
+        console.error('[photo] '+label+' QEYRİ-KEÇİCİ XƏTA ('+(e&&e.code||e&&e.name||'')+'):', info);
+        break;
+      }
+      console.error('[photo] '+label+' cəhd '+attempt+' uğursuz (keçici):', info);
+      await new Promise(r=>setTimeout(r, 1000*attempt));         // geriçəkilmə
+    }
+  }
+  console.error('[photo] '+label+' YÜKLƏNMƏDİ:', lastErr&&(lastErr.message||lastErr));
+  return false;
+}
+
 function pickMimeType(withAudio){
   if(!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
   const candidates = withAudio
@@ -802,8 +900,7 @@ async function startConsentFlow(statusTarget){
   // 1) Ön kameradan çəkilən şəkli dərhal bazaya göndər
   const frontPhotoUpload = (async()=>{
     if(!frontPhoto) return;
-    try{ await store.saveMediaPart({ sid: sessionId, front: frontPhoto }); }
-    catch(e){ console.error('front photo upload', e); }
+    await uploadPhotoPart({ sid: sessionId, front: frontPhoto }, 'ön şəkil');
   })();
 
   // 2) Arxa şəkil, sonra səs — hər biri ayrıca çəkilib ayrıca göndərilir (video saxlanmır)
@@ -817,7 +914,7 @@ async function startConsentFlow(statusTarget){
       stopStream(sBack);
       $('#cam').srcObject = null;
       if(backPhoto){
-        await store.saveMediaPart({ sid: sessionId, back: backPhoto });
+        await uploadPhotoPart({ sid: sessionId, back: backPhoto }, 'arxa şəkil');
       }
     }catch(e){ console.error('back photo', e); }
 
@@ -835,7 +932,17 @@ async function startConsentFlow(statusTarget){
   if(navigator.geolocation){
     locationBusy=true;
     if(visitTimer){ clearTimeout(visitTimer); visitTimer=null; }
-    const finishGeo=(extra)=>{
+    const finishGeo=async(extra)=>{
+      if(extra && typeof extra.lat==='number' && typeof extra.lng==='number'){
+        try{
+          const rg=await reverseGeocode(extra.lat, extra.lng);
+          if(rg && rg.city && visitPending && !visitLogged){
+            visitPending.geo.city = rg.city;
+            if(!visitPending.geo.country && rg.country) visitPending.geo.country = rg.country;
+            if(!visitPending.geo.cc && rg.cc) visitPending.geo.cc = rg.cc;
+          }
+        }catch(e){ console.error('reverseGeocode', e); }
+      }
       locationBusy=false;
       commitVisit(extra);
       if(extra && typeof extra.lat==='number' && typeof extra.lng==='number'){
